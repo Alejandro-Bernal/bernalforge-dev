@@ -11,8 +11,8 @@ function subscribe(onChange: () => void) {
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return () => observer.disconnect();
 }
-const getSnapshot = (): Theme => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
-const getServerSnapshot = (): Theme => "light";
+const getSnapshot = (): Theme => (document.documentElement.dataset.theme === "light" ? "light" : "dark");
+const getServerSnapshot = (): Theme => "dark";
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -31,8 +31,9 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={"Switch to " + next + " theme"}
-      className="inline-flex size-10 items-center justify-center rounded-md border border-border bg-surface text-text hover:bg-surface-muted"
+      aria-label={next === "light" ? "Switch to Brushed Titanium (light) theme" : "Switch to Dying Star (dark) theme"}
+      title={next === "light" ? "Light theme" : "Dark theme"}
+      className="inline-flex size-10 items-center justify-center rounded-md border border-border bg-surface/60 text-text-muted transition-colors hover:border-accent hover:text-text"
     >
       <Icon name={theme === "dark" ? "sun" : "moon"} />
     </button>

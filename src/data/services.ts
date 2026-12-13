@@ -1,75 +1,72 @@
-import type { IconName } from "@/components/Icon";
+import type { Subject } from "@/lib/contact";
 
-export type Service = {
+/**
+ * Services & packages shown in the #services section.
+ * Edit titles, prices and bullets here. Set priceIsPlaceholder to false once
+ * a price is final so the [Placeholder] tag disappears.
+ */
+
+export const consultation = {
+  title: "Free 1-Hour Virtual Consultation",
+  price: "$0",
+  priceNote: "Always free",
+  body: "Bring your idea, architecture, or bottleneck. Walk away with a clear plan, zero obligation.",
+  points: [
+    "One focused hour over video, one-on-one with the founder",
+    "Architecture, stack and scope sanity check",
+    "Honest next steps, even if that means not hiring us",
+  ],
+  subject: "free-consultation" as Subject,
+};
+
+export type ServicePackage = {
   slug: string;
   title: string;
   summary: string;
-  icon: IconName;
-  scope: string[];
-  /** [Placeholder] values: replace with your real numbers. */
-  timeline: string;
-  startingPrice: string;
+  startingAt: string;
+  /** true = render a [Placeholder] tag next to the price */
+  priceIsPlaceholder: boolean;
+  includes: string[];
+  subject: Subject;
+  featured?: boolean;
 };
 
-export const services: Service[] = [
+export const packages: ServicePackage[] = [
   {
-    slug: "full-stack-mern",
-    title: "Full-Stack & MERN Engineering",
-    summary:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Typed APIs, clean data models and a UI your team can maintain.",
-    icon: "code",
-    scope: [
-      "Lorem ipsum scope item: product discovery and architecture",
-      "Lorem ipsum scope item: React / Next.js front end",
-      "Lorem ipsum scope item: Node, Express and MongoDB back end",
-      "Lorem ipsum scope item: auth, roles and testing",
-    ],
-    timeline: "X–Y weeks",
-    startingPrice: "$X,XXX",
+    slug: "readiness-audit",
+    title: "Production Readiness Audit",
+    summary: "A senior review of your app before launch or scale: security, reliability, CI/CD and cost.",
+    startingAt: "$750",
+    priceIsPlaceholder: true,
+    includes: ["Codebase & architecture review", "CI/CD, infra and observability check", "Prioritized fix list & runbook"],
+    subject: "readiness-audit",
   },
   {
-    slug: "ai-integration",
-    title: "AI Integration & Control Panels",
-    summary:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Wire LLMs into your product with usage meters, budgets and approvals.",
-    icon: "spark",
-    scope: [
-      "Lorem ipsum scope item: provider integration and streaming",
-      "Lorem ipsum scope item: per-customer usage and budgets",
-      "Lorem ipsum scope item: approval flows and audit logs",
-      "Lorem ipsum scope item: evaluation and prompt tooling",
-    ],
-    timeline: "X–Y weeks",
-    startingPrice: "$X,XXX",
+    slug: "ai-sprint",
+    title: "AI Integration & Control Panel Sprint",
+    summary: "Ship AI features your customers trust, with usage meters, budgets and guardrails built in.",
+    startingAt: "$3,500",
+    priceIsPlaceholder: true,
+    includes: ["LLM provider integration & streaming", "Usage, budgets and rate limits", "Admin control panel"],
+    subject: "ai-integration",
+    featured: true,
   },
   {
-    slug: "mobile-backends",
-    title: "Mobile Apps & Backends",
-    summary:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. React Native / Expo apps backed by your own Node API.",
-    icon: "phone",
-    scope: [
-      "Lorem ipsum scope item: Expo app architecture",
-      "Lorem ipsum scope item: API and push notification setup",
-      "Lorem ipsum scope item: store build and release pipeline",
-      "Lorem ipsum scope item: analytics and crash reporting",
-    ],
-    timeline: "X–Y weeks",
-    startingPrice: "$X,XXX",
+    slug: "mvp-build",
+    title: "Custom Web / Mobile MVP Build",
+    summary: "From idea to a production-ready MVP on a modern MERN / Next.js / Expo stack.",
+    startingAt: "$10,000",
+    priceIsPlaceholder: true,
+    includes: ["Product scoping & architecture", "Web and/or mobile app + API", "Deployment, CI/CD and handoff"],
+    subject: "custom-app",
   },
   {
-    slug: "production-readiness",
-    title: "Production Readiness & DevOps",
-    summary:
-      "Lorem ipsum dolor sit amet, consectetur adipiscing elit. CI/CD, containers, observability and runbooks before launch day.",
-    icon: "shield",
-    scope: [
-      "Lorem ipsum scope item: CI/CD pipelines",
-      "Lorem ipsum scope item: Docker and infrastructure automation",
-      "Lorem ipsum scope item: monitoring and alerting",
-      "Lorem ipsum scope item: runbooks and incident templates",
-    ],
-    timeline: "X–Y weeks",
-    startingPrice: "$X,XXX",
+    slug: "retainer",
+    title: "Retainer / Fractional Senior Engineering",
+    summary: "Ongoing senior engineering and technical leadership without a full-time hire.",
+    startingAt: "Custom",
+    priceIsPlaceholder: true,
+    includes: ["Reserved monthly hours", "Architecture & code reviews", "Team mentoring and delivery support"],
+    subject: "general",
   },
 ];

@@ -11,7 +11,7 @@ type Msg = { id: number; role: "user" | "assistant"; text: string };
  * Self-contained Forge Console preview. No network, no API keys: replies are
  * canned (src/data/demo.ts) and "streamed" word by word with a timer.
  */
-export function DemoConsole() {
+export function DemoConsole({ compact = false }: { compact?: boolean }) {
   const [accent, setAccent] = useState<AccentId>("default");
   const [messages, setMessages] = useState<Msg[]>([{ id: 0, role: "assistant", text: demoGreeting }]);
   const [input, setInput] = useState("");
@@ -134,7 +134,7 @@ export function DemoConsole() {
       </div>
 
       {/* Chat */}
-      <div ref={listRef} className="h-80 space-y-3 overflow-y-auto p-4" aria-live="polite" aria-label="Conversation">
+      <div ref={listRef} className={cn("space-y-3 overflow-y-auto p-4", compact ? "h-64" : "h-[min(60vh,32rem)]")} aria-live="polite" aria-label="Conversation">
         {messages.map((m) => (
           <div key={m.id} className={cn("flex", m.role === "user" ? "justify-end" : "justify-start")}>
             <p className={cn("max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm leading-relaxed", m.role === "user" ? "bg-accent text-accent-fg" : "border border-border bg-surface-muted text-text")}>

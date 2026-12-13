@@ -1,6 +1,10 @@
 import type { MetadataRoute } from "next";
-import { navLinks, site } from "@/data/site";
+import { site } from "@/data/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [{ url: site.url }, ...navLinks.map((l) => ({ url: site.url + l.href }))];
+  return [
+    { url: site.url, priority: 1 },
+    { url: site.url + "/demo", priority: 0.6 },
+    { url: site.url + "/privacy", priority: 0.3 },
+  ];
 }

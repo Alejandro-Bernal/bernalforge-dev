@@ -1,7 +1,8 @@
-# Bernalforge
+# Bernalforge · Cosmic Forge
 
-Front-facing company site for **Bernalforge**: Web, Mobile and AI templates plus custom software engineering.
-v1 is a static marketing site with no database. Copy marked `[Placeholder]` or Lorem ipsum is a draft to be replaced.
+A single-page site for **Bernalforge**, an independent studio building custom web, mobile and AI software.
+It uses the "Cosmic Forge" look: the dark **Dying Star** theme by default, plus a light **Brushed Titanium** theme.
+All art and copy are original.
 
 ## Stack
 
@@ -11,96 +12,110 @@ v1 is a static marketing site with no database. Copy marked `[Placeholder]` or L
 | React | 19.3.1 |
 | Tailwind CSS (`@tailwindcss/postcss`) | 4.3.5 |
 | TypeScript (strict) | 5.9 |
-| ESLint (`eslint-config-next`) | 10 / 16.5.1 |
+| Fonts (`next/font/google`) | Space Grotesk (display), Inter (body), JetBrains Mono (code/HUD) |
 
 Requires Node.js 20.9+ (developed on Node 24).
-
-## Local development
 
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run lint       # ESLint
+npm run lint
 npm run typecheck  # next typegen && tsc --noEmit
-npm run build      # production build (all pages are statically prerendered)
-npm start          # serve the production build
+npm run build && npm start
 ```
 
-## Pages
+## Site map
 
-| Route | What it is |
-| --- | --- |
-| `/` | Hero, services grid, featured templates, process, CTA |
-| `/services` | Productized service cards (placeholder scope / timeline / price) + FAQ |
-| `/templates` | Template catalog with All / AI / Web / Mobile filter |
-| `/demo` | Interactive Forge Console preview (simulated chat, token budget meter, accent switcher). No API keys |
-| `/about` | Company overview, founder section, tech stack |
-| `/contact` | Inquiry form with client-side validation (simulated submit) + Cal.com link |
+`/` is the whole site, with anchor navigation:
+
+| Anchor | Section | Component |
+| --- | --- | --- |
+| `#top` | Hero: Forge Aperture rings, free-consult pill, CTAs | `src/components/sections/HeroSection.tsx` |
+| `#forge` | What is the Forge? + Crucible Readout stack panel | `ForgeSection.tsx` |
+| `#services` | Free 1-hour consultation + 4 packages | `ServicesSection.tsx` |
+| `#built` | Built by the Forge: filterable showcase + live Forge Console | `BuiltSection.tsx`, `BuiltShowcase.tsx`, `DemoConsole.tsx` |
+| `#contact` | Info column + 6-field contact form | `ContactSection.tsx`, `ContactForm.tsx` |
+
+Other routes:
+- `/demo` shows the Forge Console full screen.
+- `/privacy` explains how contact submissions are handled.
+- `/icon.svg` is the favicon and `/opengraph-image` is the 1200×630 social share card.
+- `/services`, `/templates`, `/about` and `/contact` redirect (307) to `/#services`, `/#built`, `/#forge` and `/#contact` (see `next.config.ts`).
+
+The "Book" and "Discuss this package" buttons scroll to `#contact` and pre-select the matching **Subject**. They do this with a window event (`SUBJECT_EVENT` in `src/lib/contact.ts`) through `src/components/SubjectLink.tsx`.
+
+## Edit content and prices
+
+Everything lives in typed modules under **`src/data/`**:
+
+- `services.ts`: the free consultation card and the **packages** (title, summary, `startingAt` price, bullets, linked subject).
+  Prices are drafts. Set `priceIsPlaceholder: false` once a price is final, and the `[Placeholder]` tag disappears.
+- `templates.ts`: projects in "Built by the Forge" (category, status, stack, demo and source links).
+- `site.ts`: brand, tagline, founder, location, GitHub, portfolio, **Cal.com link (`calUrl`, placeholder)** and section nav.
+- `demo.ts`: Forge Console demo script and budget.
+- Contact subjects: `subjectOptions` in `src/lib/contact.ts`.
 
 ## Theming (Tailwind v4 tokens)
 
-All colors live in **`src/app/globals.css`** and nowhere else. Components only use semantic utilities
-(`bg-bg`, `bg-surface`, `bg-surface-muted`, `border-border`, `text-text`, `text-text-muted`, `bg-accent`, `text-accent-fg`, `rounded-md`, ...).
+All raw colors live in **`src/app/globals.css`**. Components only use semantic utilities.
 
-1. **Palette**: edit the CSS variables in `:root` (light) and `[data-theme="dark"]` (dark).
-2. **Mapping**: `@theme inline` exposes them as Tailwind utilities (`--color-accent: var(--accent)` -> `bg-accent`).
-3. **Radius / fonts**: `--radius-sm|md|lg|xl` and `--font-sans|mono` are also in `@theme inline`.
-4. **Dark mode**: toggled via `data-theme="dark"` on `<html>`. The choice is saved in `localStorage` (`bf-theme`) and applied by an inline script (`src/lib/theme.ts`) before first paint, so there is no flash. `dark:` utilities also work.
-5. **Accent presets**: `[data-accent="cyan|emerald|violet"]` blocks override the accent tokens for any subtree (used by the demo).
+| Token | Dying Star (dark, default) | Role |
+| --- | --- | --- |
+| `--bg` | `#07080D` | deep space obsidian |
+| `--surface` / `--surface-muted` | `#10131C` / `#171B27` | forged gunmetal / elevated |
+| `--accent` / `--accent-2` | `#F59E0B` / `#FB923C` | molten gold-amber / solar plasma |
+| `--core` | `#FFFBEB` | white-hot core |
+| `--signal` | `#38BDF8` | starlight cyan (code/telemetry labels) |
+| `--text` / `--text-muted` | `#F8FAFC` / `#94A3B8` | text |
+| `--border` / `--input-border` | `#252B3B` / `#64748B` | hairlines / form controls (≈3.9:1 on surface) |
 
-To use your own custom Tailwind styling, replace the variable values (or the whole file) and keep the token names.
+- The light theme overrides the same tokens under `[data-theme="light"]`.
+- `@theme inline` maps the tokens to utilities such as `bg-surface`, `text-signal` and `border-input-border`.
+- Fonts map to `font-sans`, `font-display` and `font-mono`.
+- First-time visitors get `data-theme="dark"`. The toggle saves the choice in `localStorage` (`bf-theme`), and an inline script (`src/lib/theme.ts`) applies it before first paint.
+- **Effects** (all in `globals.css`):
+  - `.forge-core` is the molten glow.
+  - `.orbit-spin*` rotates the rings.
+  - `.molten-card` gives cards a hover glow and a cursor spotlight, driven by `src/components/MoltenCard.tsx`.
+  - `.text-molten` is the gradient headline text, and `.bg-stars` / `.bg-grid` are the backgrounds.
+  - All animation stops under `prefers-reduced-motion`.
 
-## Editing content
+## Contact form (6 fields) & email setup (Resend)
 
-Everything lives in typed modules under **`src/data/`**, so it is easy to swap for a DB or CMS later:
+| Field | Rule |
+| --- | --- |
+| Name | required, 2–100 chars |
+| Email | required, valid format, ≤ 254 chars |
+| Phone | required, 7–15 digits; digits, spaces, `()`, `.`, `-`, optional leading `+`; ≤ 20 chars |
+| Company | optional, ≤ 120 chars |
+| Subject | required: Free 1-Hour Virtual Consultation, Custom Web or Mobile App, AI Integration & Control Panel, Template License or Customization, Production Readiness Audit, General Inquiry |
+| Note | required, 10–250 chars (`maxLength={250}`, live counter) |
 
-- `site.ts`: brand name, URL, GitHub / portfolio links, Cal.com link (`calUrl`, placeholder), nav links
-- `services.ts`: services, scope bullets, timelines, starting prices (placeholders)
-- `templates.ts`: template catalog, tiers, status, demo and GitHub links
-- `process.ts`, `faq.ts`, `about.ts`, `contact.ts`, `demo.ts`
+- **Shared validation:** `src/lib/contact.ts` is used by both the form and `POST /api/contact` (`src/app/api/contact/route.ts`).
+- **Spam defenses:**
+  - A hidden `website` honeypot: if it is filled, the API returns a silent `200` and sends nothing.
+  - A `startedAt` minimum fill time of 1.5s.
+  - An in-memory limit of 5 requests per 15 minutes per IP, returning `429` with `Retry-After`. Each instance keeps its own count, so use Upstash Redis on multi-instance or serverless hosting.
 
-Layout pieces are in `src/components/` (`Navbar.tsx`, `Footer.tsx`, cards, `TemplatesBrowser.tsx`, `DemoConsole.tsx`, `ContactForm.tsx`).
+**Preview mode (default):** if `RESEND_API_KEY` or `CONTACT_TO_EMAIL` is missing, the API validates the inquiry, logs a summary to the server console and returns `{ ok: true, mode: "preview" }`. The confirmation card notes that it ran in preview mode.
 
-## Contact Form & Email Setup (Resend)
+**Live delivery (about 2 minutes):**
 
-The contact page (`/contact`) posts JSON to `POST /api/contact` (`src/app/api/contact/route.ts`).
-Validation lives in `src/lib/contact.ts` and is shared by the form and the API.
-
-Spam defenses: a hidden honeypot field (`website`; filled = silently accepted, nothing sent),
-a minimum fill-time check (`startedAt`, rejects submissions under 1.5s), and an in-memory
-sliding-window rate limit (5 requests / 15 min / IP, returns `429` + `Retry-After`).
-The in-memory limiter is per instance; for multi-instance or serverless production, use a shared
-store such as Upstash Redis.
-
-**Preview mode (default, no setup):** if `RESEND_API_KEY` or `CONTACT_TO_EMAIL` is missing, the API
-validates the inquiry, logs a short summary to the server console and returns
-`{ ok: true, mode: "preview" }`. The confirmation card notes it ran in preview mode. No email is sent.
-
-**Live email delivery (about 2 minutes):**
-1. Create a free account at [resend.com](https://resend.com) and create an API key.
+1. Create a [Resend](https://resend.com) API key.
 2. Copy `.env.example` to `.env.local` and set:
-   - `RESEND_API_KEY`: your Resend API key
-   - `CONTACT_TO_EMAIL`: the inbox that should receive inquiries
-   - `CONTACT_FROM_EMAIL`: optional; defaults to `Bernalforge <onboarding@resend.dev>`, which only
-     delivers to your own Resend account email. For real visitors, verify `bernalforge.dev` in Resend
-     and use e.g. `Bernalforge <hello@bernalforge.dev>`.
-3. Restart the server (`npm run dev`, or rebuild/redeploy). On a host, add the same variables in its
-   environment settings. Emails set `reply_to` to the sender, so replying goes straight to the lead.
+   - `RESEND_API_KEY`
+   - `CONTACT_TO_EMAIL`
+   - `CONTACT_FROM_EMAIL` (optional): the default `Bernalforge <onboarding@resend.dev>` only delivers to your own Resend account email. Verify `bernalforge.dev` in Resend to use e.g. `hello@bernalforge.dev`.
+3. Restart or redeploy, and add the same variables in your host's settings.
 
-The API route needs a host that runs Next.js server code (Vercel, a Node server/Docker, or
-Cloudflare via the OpenNext adapter). A purely static export cannot serve `/api/contact`.
+Emails include every field in both the HTML and plain-text bodies. `reply_to` is set to the lead's address, so hitting Reply answers them directly.
 
 ## Deploying
 
-Every page is statically prerendered by `next build`, but the contact form posts to the `/api/contact` route handler, so the host must run Next.js server code:
+Pages are statically prerendered, but `/api/contact` is a route handler, so the host must run Next.js server code:
 
-- **Vercel**: import the repo. Note the Hobby tier is for non-commercial use.
-- **Cloudflare**: deploy Next.js through the OpenNext adapter (`@opennextjs/cloudflare`) on Workers / Pages, per Cloudflare's current Next.js guide.
-- **Any Node host / Docker**: `npm run build && npm start`.
+- Vercel. The Hobby tier is for non-commercial use.
+- A Node server or Docker (`npm run build && npm start`).
+- Cloudflare, using the OpenNext adapter (`@opennextjs/cloudflare`).
 
-Set `site.url` in `src/data/site.ts` to the production domain (used for metadata, sitemap and robots).
-Environment files (`.env*`) are git-ignored; none are required for v1.
-
-## Not in v1 (on purpose)
-
-No database, auth, payments or CMS. If a DB is needed later, MongoDB (NoSQL) is the fastest path; consider PostgreSQL if you need relational billing or reporting data.
+Set `site.url` in `src/data/site.ts` to the production domain. It is used for metadata, the sitemap and the OG image.

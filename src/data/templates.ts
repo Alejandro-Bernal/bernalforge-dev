@@ -1,82 +1,62 @@
-export type TemplateCategory = "AI" | "Web" | "Mobile";
-export type TemplateTier = "Free" | "Pro" | "Free + Pro";
-export type TemplateStatus = "available" | "coming-soon";
+/** Projects shown in the "Built by the Forge" (#built) section. */
+export type BuildCategory = "AI" | "Web" | "Mobile";
+export type BuildStatus = "live" | "preview" | "in-progress";
 
-export type Template = {
+export type Build = {
   slug: string;
   name: string;
-  category: TemplateCategory;
-  tier: TemplateTier;
-  status: TemplateStatus;
+  category: BuildCategory;
+  status: BuildStatus;
   description: string;
   stack: string[];
-  /** Internal live demo route, if one exists. */
+  /** In-page anchor or route for a live demo. */
   demoHref?: string;
-  /** [Placeholder] Point these at the real repos when they are published. */
+  /** [Placeholder] Point at the real repos once published. */
   githubHref?: string;
-  featured?: boolean;
 };
 
-const GITHUB_PLACEHOLDER = "https://github.com/Alejandro-Bernal";
+export const statusLabel: Record<BuildStatus, string> = {
+  live: "Live",
+  preview: "Live preview",
+  "in-progress": "In the forge",
+};
 
-export const templates: Template[] = [
+export const builds: Build[] = [
   {
     slug: "forge-console",
     name: "Forge Console",
     category: "AI",
-    tier: "Free + Pro",
-    status: "available",
-    description:
-      "Lorem ipsum dolor sit amet. [Placeholder] Open-core AI control panel: usage meters, budgets and approvals.",
-    stack: ["Next.js", "TypeScript", "Tailwind v4", "Node"],
-    demoHref: "/demo",
-    githubHref: GITHUB_PLACEHOLDER,
-    featured: true,
+    status: "preview",
+    description: "AI control panel concept: streaming chat, per-customer token budgets and a re-themable UI. Try it right here.",
+    stack: ["Next.js", "TypeScript", "Tailwind v4"],
+    demoHref: "#console",
+  },
+  {
+    slug: "cosmic-forge-ui",
+    name: "Cosmic Forge UI Kit",
+    category: "Web",
+    status: "live",
+    description: "The token-driven design system behind this site: dark and light themes, molten-edge cards and orbital motion.",
+    stack: ["Next.js", "Tailwind v4", "CSS tokens"],
+    githubHref: "https://github.com/Alejandro-Bernal/bernalforge-dev",
   },
   {
     slug: "modern-mern-starter",
     name: "Modern MERN Starter",
     category: "Web",
-    tier: "Free + Pro",
-    status: "coming-soon",
-    description:
-      "Lorem ipsum dolor sit amet. [Placeholder] TypeScript MERN starter with roles, audit logs, Docker and CI.",
-    stack: ["MongoDB", "Express", "React", "Node", "TypeScript"],
-    githubHref: GITHUB_PLACEHOLDER,
-    featured: true,
+    status: "in-progress",
+    description: "TypeScript MERN starter with auth, roles, audit logs, Docker and CI ready from day one.",
+    stack: ["MongoDB", "Express", "React", "Node"],
   },
   {
     slug: "expo-node-starter",
     name: "Expo + Node Starter",
     category: "Mobile",
-    tier: "Pro",
-    status: "coming-soon",
-    description:
-      "Lorem ipsum dolor sit amet. [Placeholder] Expo app wired to your own Node / Express API instead of a hosted BaaS.",
-    stack: ["Expo", "React Native", "Express", "TypeScript"],
-    featured: true,
-  },
-  {
-    slug: "mcp-server-starter",
-    name: "MCP Server Starter",
-    category: "AI",
-    tier: "Free",
-    status: "coming-soon",
-    description:
-      "Lorem ipsum dolor sit amet. [Placeholder] Minimal Model Context Protocol server scaffold in TypeScript.",
-    stack: ["Node", "TypeScript", "MCP"],
-  },
-  {
-    slug: "marketing-site-kit",
-    name: "Next.js Marketing Site Kit",
-    category: "Web",
-    tier: "Free",
-    status: "coming-soon",
-    description:
-      "Lorem ipsum dolor sit amet. [Placeholder] Token-driven marketing site starter, the same base as this site.",
-    stack: ["Next.js", "Tailwind v4", "TypeScript"],
+    status: "in-progress",
+    description: "Expo app wired to your own Node / Express API instead of a hosted backend-as-a-service.",
+    stack: ["Expo", "React Native", "Express"],
   },
 ];
 
-export const templateCategories = ["All", "AI", "Web", "Mobile"] as const;
-export type TemplateFilter = (typeof templateCategories)[number];
+export const buildFilters = ["All", "AI", "Web", "Mobile"] as const;
+export type BuildFilter = (typeof buildFilters)[number];

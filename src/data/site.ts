@@ -1,19 +1,21 @@
 export const site = {
   name: "Bernalforge",
   url: "https://bernalforge.dev",
-  tagline: "Templates and custom software, forged to ship.",
+  tagline: "Custom web, mobile, and AI software, forged for production.",
   description:
-    "Bernalforge builds Web, Mobile and AI templates and custom software: full-stack MERN, AI integration, mobile apps and production-ready DevOps.",
+    "Bernalforge is an independent engineering studio building custom web, mobile and AI software. Every project starts with a free 1-hour virtual consultation.",
+  founder: "Alejandro \u201cMoose\u201d Bernal Cruz",
+  location: "Los Angeles, CA · Pacific Time",
   github: "https://github.com/Alejandro-Bernal",
   portfolio: "https://moose-os.bernalforge.dev",
   // [Placeholder] Replace with your real Cal.com booking link.
   calUrl: "https://cal.com",
 } as const;
 
-export const navLinks = [
-  { href: "/services", label: "Services" },
-  { href: "/templates", label: "Templates" },
-  { href: "/demo", label: "Demo" },
-  { href: "/about", label: "About" },
-  { href: "/contact", label: "Contact" },
+/** One-page sections (anchors on "/"). */
+export const sectionLinks = [
+  { id: "forge", label: "The Forge" },
+  { id: "services", label: "Services & Packages" },
+  { id: "built", label: "Built by the Forge" },
+  { id: "contact", label: "Contact" },
 ] as const;
