@@ -61,15 +61,38 @@ Everything lives in typed modules under **`src/data/`**, so it is easy to swap f
 
 Layout pieces are in `src/components/` (`Navbar.tsx`, `Footer.tsx`, cards, `TemplatesBrowser.tsx`, `DemoConsole.tsx`, `ContactForm.tsx`).
 
-## Contact form
+## Contact Form & Email Setup (Resend)
 
-`src/components/ContactForm.tsx` validates on the client and shows a simulated confirmation. Nothing is sent.
-A `TODO` comment marks where to call a Next.js route handler (`src/app/api/contact/route.ts` with Resend) or Formspree.
-Note: a route handler needs a host that runs Next.js server code (see Deploying).
+The contact page (`/contact`) posts JSON to `POST /api/contact` (`src/app/api/contact/route.ts`).
+Validation lives in `src/lib/contact.ts` and is shared by the form and the API.
+
+Spam defenses: a hidden honeypot field (`website`; filled = silently accepted, nothing sent),
+a minimum fill-time check (`startedAt`, rejects submissions under 1.5s), and an in-memory
+sliding-window rate limit (5 requests / 15 min / IP, returns `429` + `Retry-After`).
+The in-memory limiter is per instance; for multi-instance or serverless production, use a shared
+store such as Upstash Redis.
+
+**Preview mode (default, no setup):** if `RESEND_API_KEY` or `CONTACT_TO_EMAIL` is missing, the API
+validates the inquiry, logs a short summary to the server console and returns
+`{ ok: true, mode: "preview" }`. The confirmation card notes it ran in preview mode. No email is sent.
+
+**Live email delivery (about 2 minutes):**
+1. Create a free account at [resend.com](https://resend.com) and create an API key.
+2. Copy `.env.example` to `.env.local` and set:
+   - `RESEND_API_KEY`: your Resend API key
+   - `CONTACT_TO_EMAIL`: the inbox that should receive inquiries
+   - `CONTACT_FROM_EMAIL`: optional; defaults to `Bernalforge <onboarding@resend.dev>`, which only
+     delivers to your own Resend account email. For real visitors, verify `bernalforge.dev` in Resend
+     and use e.g. `Bernalforge <hello@bernalforge.dev>`.
+3. Restart the server (`npm run dev`, or rebuild/redeploy). On a host, add the same variables in its
+   environment settings. Emails set `reply_to` to the sender, so replying goes straight to the lead.
+
+The API route needs a host that runs Next.js server code (Vercel, a Node server/Docker, or
+Cloudflare via the OpenNext adapter). A purely static export cannot serve `/api/contact`.
 
 ## Deploying
 
-The site is fully static today (`next build` prerenders every route), so any Next.js-capable host works:
+Every page is statically prerendered by `next build`, but the contact form posts to the `/api/contact` route handler, so the host must run Next.js server code:
 
 - **Vercel**: import the repo. Note the Hobby tier is for non-commercial use.
 - **Cloudflare**: deploy Next.js through the OpenNext adapter (`@opennextjs/cloudflare`) on Workers / Pages, per Cloudflare's current Next.js guide.
